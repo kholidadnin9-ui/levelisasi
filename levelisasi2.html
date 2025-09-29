@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Levelisasi Siswa Kelas 2</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .kelas-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .kelas-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .kelas-card.active {
+            border: 2px solid #0d6efd;
+            background-color: #e7f1ff;
+        }
+        .student-row {
+            transition: all 0.3s ease;
+        }
+        .student-row:hover {
+            background-color: #f8f9fa;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        .progress-badge {
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        .level-1 { background-color: #d1ecf1; color: #0c5460; }
+        .level-2 { background-color: #fff3cd; color: #856404; }
+        .level-3 { background-color: #d4edda; color: #155724; }
+        .guru-badge {
+            background-color: #e2e3e5;
+            color: #41464b;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 30px 0;
+            border-radius: 0 0 15px 15px;
+            margin-bottom: 30px;
+        }
+        .stats-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .stats-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .action-buttons button {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        .edit-row {
+            background-color: #fff3cd !important;
+        }
+        .edit-input {
+            background-color: #fff;
+            border: 1px solid #ffc107;
+        }
+        .filter-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .filter-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            margin: 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .filter-badge:hover {
+            transform: scale(1.05);
+        }
+        .filter-badge.active {
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .filter-level-1 { background-color: #d1ecf1; color: #0c5460; }
+        .filter-level-2 { background-color: #fff3cd; color: #856404; }
+        .filter-level-3 { background-color: #d4edda; color: #155724; }
+        .filter-all { background-color: #e2e3e5; color: #41464b; }
+        .result-section {
+            background-color: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        .result-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        .result-item {
+            padding: 5px 10px;
+            margin: 3px 0;
+            background-color: white;
+            border-radius: 5px;
+            border-left: 4px solid #0d6efd;
+        }
+        .master-filter-section {
+            background-color: #f0f8ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid #b3d9ff;
+        }
+        .master-filter-title {
+            color: #0056b3;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .master-result-section {
+            background-color: #e6f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+            border: 1px solid #99ccff;
+        }
+        .master-result-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .master-result-item {
+            padding: 8px 15px;
+            margin: 5px 0;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 5px solid #0066cc;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .master-result-item .kelas-badge {
+            float: right;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="header-section">
+            <div class="container">
+                <h1 class="text-center mb-0"><i class="bi bi-mortarboard-fill me-2"></i>Aplikasi Levelisasi Siswa Kelas 2</h1>
+                <p class="text-center mb-0 mt-2">Sistem Manajemen Level dan Pembimbing Siswa</p>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card stats-card">
+                        <div class="card-body text-center">
+                            <h5 class="card-title"><i class="bi bi-people-fill text-primary"></i> Total Siswa</h5>
+                            <h2 id="totalSiswa">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stats-card">
+                        <div class="card-body text-center">
+                            <h5 class="card-title"><i class="bi bi-person-workspace text-success"></i> Total Guru</h5>
+                            <h2 id="totalGuru">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stats-card">
+                        <div class="card-body text-center">
+                            <h5 class="card-title"><i class="bi bi-bar-chart-line text-warning"></i> Level Rata-rata</h5>
+                            <h2 id="avgLevel">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stats-card">
+                        <div class="card-body text-center">
+                            <h5 class="card-title"><i class="bi bi-check-circle-fill text-info"></i> Siswa Terlevelisasi</h5>
+                            <h2 id="percentTerlevelisasi">0%</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Master Data Guru -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Master Data Guru Pembimbing</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input type="text" id="guruInput" class="form-control" placeholder="Nama Guru">
+                                <button class="btn btn-success" onclick="addGuru()"><i class="bi bi-plus-circle"></i> Tambah</button>
+                            </div>
+                            <small class="text-muted">Maksimal 12 guru</small>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Guru</th>
+                                    <th>Jumlah Siswa</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guruTableBody">
+                                <!-- Data guru akan ditampilkan di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Master Filter Section -->
+                    <div class="master-filter-section">
+                        <h5 class="master-filter-title"><i class="bi bi-funnel-fill me-2"></i>Filter Data Seluruh Siswa</h5>
+                        
+                        <!-- Filter Level Master -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Filter Level (Seluruh Kelas):</label>
+                            <div id="masterLevelFilters">
+                                <span class="filter-badge filter-all active" onclick="masterFilterByLevel('all')">
+                                    Semua Level (<span id="masterCountLevelAll">0</span>)
+                                </span>
+                                <span class="filter-badge filter-level-1" onclick="masterFilterByLevel(1)">
+                                    Level 1 (<span id="masterCountLevel1">0</span>)
+                                </span>
+                                <span class="filter-badge filter-level-2" onclick="masterFilterByLevel(2)">
+                                    Level 2 (<span id="masterCountLevel2">0</span>)
+                                </span>
+                                <span class="filter-badge filter-level-3" onclick="masterFilterByLevel(3)">
+                                    Level 3 (<span id="masterCountLevel3">0</span>)
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Filter Guru Master -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Filter Guru Pembimbing (Seluruh Kelas):</label>
+                            <select class="form-select" id="masterGuruFilter" onchange="masterFilterByGuru(this.value)">
+                                <option value="all">Semua Guru</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Hasil Filter Master -->
+                        <div class="master-result-section" id="masterFilterResult">
+                            <h6>Hasil Filter Seluruh Siswa:</h6>
+                            <div id="masterResultInfo"></div>
+                            <div class="master-result-list" id="masterResultList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pilihan Kelas -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-door-open me-2"></i>Pilih Kelas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3" id="kelasButtons">
+                        <!-- Tombol kelas akan dibuat di sini -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Siswa -->
+            <div class="card mb-4" id="siswaCard" style="display: none;">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-people me-2"></i>Data Siswa <span id="selectedKelas"></span></h5>
+                </div>
+                <div class="card-body">
+                    <!-- Filter Section -->
+                    <div class="filter-section">
+                        <h6><i class="bi bi-funnel me-2"></i>Filter Siswa</h6>
+                        
+                        <!-- Filter Level -->
+                        <div class="mb-3">
+                            <label class="form-label">Filter Level:</label>
+                            <div id="levelFilters">
+                                <span class="filter-badge filter-all active" onclick="filterByLevel('all')">
+                                    Semua Level (<span id="countLevelAll">0</span>)
+                                </span>
+                                <span class="filter-badge filter-level-1" onclick="filterByLevel(1)">
+                                    Level 1 (<span id="countLevel1">0</span>)
+                                </span>
+                                <span class="filter-badge filter-level-2" onclick="filterByLevel(2)">
+                                    Level 2 (<span id="countLevel2">0</span>)
+                                </span>
+                                <span class="filter-badge filter-level-3" onclick="filterByLevel(3)">
+                                    Level 3 (<span id="countLevel3">0</span>)
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Filter Guru -->
+                        <div class="mb-3">
+                            <label class="form-label">Filter Guru Pembimbing:</label>
+                            <select class="form-select" id="guruFilter" onchange="filterByGuru(this.value)">
+                                <option value="all">Semua Guru</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Hasil Filter -->
+                        <div class="result-section" id="filterResult">
+                            <h6>Hasil Filter:</h6>
+                            <div id="resultInfo"></div>
+                            <div class="result-list" id="resultList"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input type="text" id="siswaInput" class="form-control" placeholder="Nama Siswa">
+                                <button class="btn btn-success" onclick="addSiswa()"><i class="bi bi-plus-circle"></i> Tambah</button>
+                            </div>
+                            <small class="text-muted">Maksimal 30 siswa per kelas</small>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Siswa</th>
+                                    <th>Level</th>
+                                    <th>Guru Pembimbing</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="siswaTableBody">
+                                <!-- Data siswa akan ditampilkan di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagram Progress -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Diagram Progress Levelisasi</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <h6 class="text-center">Progress per Kelas</h6>
+                            <div class="chart-container">
+                                <canvas id="kelasChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h6 class="text-center">Progress per Level</h6>
+                            <div class="chart-container">
+                                <canvas id="levelChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h6 class="text-center">Progress per Guru Pembimbing</h6>
+                            <div class="chart-container">
+                                <canvas id="guruChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h6 class="text-center">Progress Seluruh Kelas</h6>
+                            <div class="chart-container">
+                                <canvas id="allChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data global
+        let guruList = [];
+        let siswaList = [];
+        let selectedKelas = '';
+        let editingGuruIndex = -1; // Index guru yang sedang diedit
+        let editingGuruValue = ''; // Nilai sementara saat edit
+        let currentLevelFilter = 'all';
+        let currentGuruFilter = 'all';
+        let masterLevelFilter = 'all';
+        let masterGuruFilter = 'all';
+        let kelasChart, levelChart, guruChart, allChart;
+
+        // Inisialisasi data
+        function initData() {
+            // Cek localStorage
+            const savedGuru = localStorage.getItem('guruList');
+            const savedSiswa = localStorage.getItem('siswaList');
+            
+            if (savedGuru) guruList = JSON.parse(savedGuru);
+            if (savedSiswa) siswaList = JSON.parse(savedSiswa);
+            
+            // Jika kosong, isi data dummy
+            if (guruList.length === 0) {
+                guruList = [
+                    'Bu. Ani', 'Pak. Budi', 'Bu. Cici', 'Pak. Doni',
+                    'Bu. Eka', 'Pak. Fajar', 'Bu. Gina', 'Pak. Hendra',
+                    'Bu. Indah', 'Pak. Joko', 'Bu. Kiki', 'Pak. Leo'
+                ];
+                saveData();
+            }
+            
+            if (siswaList.length === 0) {
+                // Generate siswa dummy
+                const kelasOptions = ['2A', '2B', '2C', '2D', '2E', '2F'];
+                const levelOptions = [1, 2, 3];
+                
+                for (let k = 0; k < kelasOptions.length; k++) {
+                    const kelas = kelasOptions[k];
+                    const jumlahSiswa = Math.floor(Math.random() * 20) + 10; // 10-30 siswa
+                    
+                    for (let s = 0; s < jumlahSiswa; s++) {
+                        const nama = Siswa ${kelas}-${s + 1};
+                        const level = levelOptions[Math.floor(Math.random() * levelOptions.length)];
+                        const guru = guruList[Math.floor(Math.random() * guruList.length)];
+                        
+                        siswaList.push({
+                            id: Date.now() + Math.random(),
+                            nama: nama,
+                            kelas: kelas,
+                            level: level,
+                            guru: guru
+                        });
+                    }
+                }
+                saveData();
+            }
+            
+            renderKelasButtons();
+            renderGuruTable();
+            renderMasterGuruFilter();
+            updateStats();
+            renderCharts();
+            updateFilterCounts();
+            updateMasterFilterCounts();
+        }
+
+        // Simpan data ke localStorage
+        function saveData() {
+            localStorage.setItem('guruList', JSON.stringify(guruList));
+            localStorage.setItem('siswaList', JSON.stringify(siswaList));
+        }
+
+        // Render tombol kelas
+        function renderKelasButtons() {
+            const container = document.getElementById('kelasButtons');
+            container.innerHTML = '';
+            
+            const kelasOptions = ['2A', '2B', '2C', '2D', '2E', '2F'];
+            
+            kelasOptions.forEach(kelas => {
+                const count = siswaList.filter(s => s.kelas === kelas).length;
+                const card = document.createElement('div');
+                card.className = 'col-md-2';
+                card.innerHTML = `
+                    <div class="card kelas-card text-center ${selectedKelas === kelas ? 'active' : ''}" 
+                         onclick="selectKelas('${kelas}')">
+                        <div class="card-body">
+                            <h5>${kelas}</h5>
+                            <p class="mb-0">${count} siswa</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Pilih kelas
+        function selectKelas(kelas) {
+            selectedKelas = kelas;
+            document.getElementById('selectedKelas').textContent = kelas;
+            document.getElementById('siswaCard').style.display = 'block';
+            
+            // Update active state
+            document.querySelectorAll('.kelas-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            renderSiswaTable();
+            renderGuruFilter();
+            updateFilterCounts();
+        }
+
+        // Render tabel guru
+        function renderGuruTable() {
+            const tbody = document.getElementById('guruTableBody');
+            tbody.innerHTML = '';
+            
+            guruList.forEach((guru, index) => {
+                const count = siswaList.filter(s => s.guru === guru).length;
+                const row = document.createElement('tr');
+                
+                // Jika baris ini sedang diedit
+                if (editingGuruIndex === index) {
+                    row.className = 'edit-row';
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm edit-input" 
+                                   id="editGuruInput${index}" 
+                                   value="${editingGuruValue}" 
+                                   onkeypress="if(event.key==='Enter') saveGuru(${index})">
+                        </td>
+                        <td><span class="badge bg-primary">${count} siswa</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-success" onclick="saveGuru(${index})">
+                                    <i class="bi bi-check-circle"></i> Simpan
+                                </button>
+                                <button class="btn btn-sm btn-secondary" onclick="cancelEdit()">
+                                    <i class="bi bi-x-circle"></i> Batal
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                } else {
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${guru}</td>
+                        <td><span class="badge bg-primary">${count} siswa</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-warning" onclick="editGuru(${index})">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteGuru(${index})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                }
+                
+                tbody.appendChild(row);
+            });
+            
+            // Fokus ke input jika sedang edit
+            if (editingGuruIndex >= 0) {
+                setTimeout(() => {
+                    const input = document.getElementById(editGuruInput${editingGuruIndex});
+                    if (input) {
+                        input.focus();
+                        input.select();
+                    }
+                }, 100);
+            }
+        }
+
+        // Render dropdown filter guru (master)
+        function renderMasterGuruFilter() {
+            const select = document.getElementById('masterGuruFilter');
+            select.innerHTML = '<option value="all">Semua Guru</option>';
+            
+            guruList.forEach(guru => {
+                const count = siswaList.filter(s => s.guru === guru).length;
+                const option = document.createElement('option');
+                option.value = guru;
+                option.textContent = ${guru} (${count} siswa);
+                select.appendChild(option);
+            });
+        }
+
+        // Render dropdown filter guru (kelas)
+        function renderGuruFilter() {
+            const select = document.getElementById('guruFilter');
+            select.innerHTML = '<option value="all">Semua Guru</option>';
+            
+            guruList.forEach(guru => {
+                const count = siswaList.filter(s => s.guru === guru && s.kelas === selectedKelas).length;
+                const option = document.createElement('option');
+                option.value = guru;
+                option.textContent = ${guru} (${count} siswa);
+                select.appendChild(option);
+            });
+        }
+
+        // Update jumlah untuk filter level (kelas)
+        function updateFilterCounts() {
+            if (!selectedKelas) return;
+            
+            const kelasSiswa = siswaList.filter(s => s.kelas === selectedKelas);
+            
+            document.getElementById('countLevelAll').textContent = kelasSiswa.length;
+            document.getElementById('countLevel1').textContent = kelasSiswa.filter(s => s.level === 1).length;
+            document.getElementById('countLevel2').textContent = kelasSiswa.filter(s => s.level === 2).length;
+            document.getElementById('countLevel3').textContent = kelasSiswa.filter(s => s.level === 3).length;
+        }
+
+        // Update jumlah untuk filter level (master)
+        function updateMasterFilterCounts() {
+            document.getElementById('masterCountLevelAll').textContent = siswaList.length;
+            document.getElementById('masterCountLevel1').textContent = siswaList.filter(s => s.level === 1).length;
+            document.getElementById('masterCountLevel2').textContent = siswaList.filter(s => s.level === 2).length;
+            document.getElementById('masterCountLevel3').textContent = siswaList.filter(s => s.level === 3).length;
+        }
+
+        // Filter master berdasarkan level
+        function masterFilterByLevel(level) {
+            masterLevelFilter = level;
+            
+            // Update active state
+            document.querySelectorAll('#masterLevelFilters .filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            applyMasterFilter();
+        }
+
+        // Filter master berdasarkan guru
+        function masterFilterByGuru(guru) {
+            masterGuruFilter = guru;
+            applyMasterFilter();
+        }
+
+        // Terapkan filter master
+        function applyMasterFilter() {
+            let filtered = [...siswaList];
+            
+            // Filter level
+            if (masterLevelFilter !== 'all') {
+                filtered = filtered.filter(s => s.level === masterLevelFilter);
+            }
+            
+            // Filter guru
+            if (masterGuruFilter !== 'all') {
+                filtered = filtered.filter(s => s.guru === masterGuruFilter);
+            }
+            
+            // Tampilkan hasil
+            displayMasterFilterResult(filtered);
+        }
+
+        // Tampilkan hasil filter master
+        function displayMasterFilterResult(filtered) {
+            const resultSection = document.getElementById('masterFilterResult');
+            const resultInfo = document.getElementById('masterResultInfo');
+            const resultList = document.getElementById('masterResultList');
+            
+            if (filtered.length === 0) {
+                resultSection.style.display = 'none';
+                return;
+            }
+            
+            resultSection.style.display = 'block';
+            
+            // Info hasil
+            let infoText = Ditemukan <strong>${filtered.length}</strong> siswa dari seluruh kelas;
+            if (masterLevelFilter !== 'all') {
+                infoText += ` di Level ${masterLevelFilter}`;
+            }
+            if (masterGuruFilter !== 'all') {
+                infoText += ` dengan pembimbing <strong>${masterGuruFilter}</strong>`;
+            }
+            resultInfo.innerHTML = infoText;
+            
+            // Group by kelas
+            const groupedByKelas = {};
+            filtered.forEach(siswa => {
+                if (!groupedByKelas[siswa.kelas]) {
+                    groupedByKelas[siswa.kelas] = [];
+                }
+                groupedByKelas[siswa.kelas].push(siswa);
+            });
+            
+            // List nama siswa per kelas
+            resultList.innerHTML = '';
+            Object.keys(groupedByKelas).sort().forEach(kelas => {
+                const kelasHeader = document.createElement('div');
+                kelasHeader.className = 'mt-3 mb-2 fw-bold text-primary';
+                kelasHeader.innerHTML = <i class="bi bi-door-open me-2"></i>Kelas ${kelas};
+                resultList.appendChild(kelasHeader);
+                
+                groupedByKelas[kelas].forEach(siswa => {
+                    const item = document.createElement('div');
+                    item.className = 'master-result-item';
+                    item.innerHTML = `
+                        <i class="bi bi-person-fill me-2"></i>
+                        ${siswa.nama}
+                        <span class="kelas-badge badge bg-info">${siswa.kelas}</span>
+                        <span class="float-end">
+                            <span class="badge level-${siswa.level}">Level ${siswa.level}</span>
+                        </span>
+                    `;
+                    resultList.appendChild(item);
+                });
+            });
+        }
+
+        // Filter berdasarkan level (kelas)
+        function filterByLevel(level) {
+            currentLevelFilter = level;
+            
+            // Update active state
+            document.querySelectorAll('#levelFilters .filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            applyFilter();
+        }
+
+        // Filter berdasarkan guru (kelas)
+        function filterByGuru(guru) {
+            currentGuruFilter = guru;
+            applyFilter();
+        }
+
+        // Terapkan filter (kelas)
+        function applyFilter() {
+            if (!selectedKelas) return;
+            
+            let filtered = siswaList.filter(s => s.kelas === selectedKelas);
+            
+            // Filter level
+            if (currentLevelFilter !== 'all') {
+                filtered = filtered.filter(s => s.level === currentLevelFilter);
+            }
+            
+            // Filter guru
+            if (currentGuruFilter !== 'all') {
+                filtered = filtered.filter(s => s.guru === currentGuruFilter);
+            }
+            
+            // Tampilkan hasil
+            displayFilterResult(filtered);
+        }
+
+        // Tampilkan hasil filter (kelas)
+        function displayFilterResult(filtered) {
+            const resultSection = document.getElementById('filterResult');
+            const resultInfo = document.getElementById('resultInfo');
+            const resultList = document.getElementById('resultList');
+            
+            if (filtered.length === 0) {
+                resultSection.style.display = 'none';
+                return;
+            }
+            
+            resultSection.style.display = 'block';
+            
+            // Info hasil
+            let infoText = Ditemukan <strong>${filtered.length}</strong> siswa;
+            if (currentLevelFilter !== 'all') {
+                infoText += ` di Level ${currentLevelFilter}`;
+            }
+            if (currentGuruFilter !== 'all') {
+                infoText += ` dengan pembimbing <strong>${currentGuruFilter}</strong>`;
+            }
+            resultInfo.innerHTML = infoText;
+            
+            // List nama siswa
+            resultList.innerHTML = '';
+            filtered.forEach(siswa => {
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                item.innerHTML = `
+                    <i class="bi bi-person-fill me-2"></i>
+                    ${siswa.nama}
+                    <span class="float-end">
+                        <span class="badge level-${siswa.level}">Level ${siswa.level}</span>
+                    </span>
+                `;
+                resultList.appendChild(item);
+            });
+        }
+
+        // Render tabel siswa
+        function renderSiswaTable() {
+            const tbody = document.getElementById('siswaTableBody');
+            tbody.innerHTML = '';
+            
+            const filteredSiswa = siswaList.filter(s => s.kelas === selectedKelas);
+            
+            filteredSiswa.forEach((siswa, index) => {
+                const row = document.createElement('tr');
+                row.className = 'student-row';
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm" 
+                               value="${siswa.nama}" 
+                               onchange="updateSiswa(${siswa.id}, 'nama', this.value)">
+                    </td>
+                    <td>
+                        <select class="form-select form-select-sm" 
+                                onchange="updateSiswa(${siswa.id}, 'level', this.value)">
+                            <option value="1" ${siswa.level == 1 ? 'selected' : ''}>Level 1</option>
+                            <option value="2" ${siswa.level == 2 ? 'selected' : ''}>Level 2</option>
+                            <option value="3" ${siswa.level == 3 ? 'selected' : ''}>Level 3</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select class="form-select form-select-sm" 
+                                onchange="updateSiswa(${siswa.id}, 'guru', this.value)">
+                            ${guruList.map(guru => 
+                                <option value="${guru}" ${siswa.guru === guru ? 'selected' : ''}>${guru}</option>
+                            ).join('')}
+                        </select>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-danger" onclick="deleteSiswa(${siswa.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Edit guru
+        function editGuru(index) {
+            editingGuruIndex = index;
+            editingGuruValue = guruList[index];
+            renderGuruTable();
+        }
+
+        // Simpan perubahan guru
+        function saveGuru(index) {
+            const input = document.getElementById(editGuruInput${index});
+            const newName = input.value.trim();
+            
+            if (!newName) {
+                alert('Nama guru tidak boleh kosong');
+                return;
+            }
+            
+            // Cek apakah nama sudah ada (kecuali nama yang sama)
+            const existingIndex = guruList.findIndex(g => g === newName);
+            if (existingIndex >= 0 && existingIndex !== index) {
+                alert('Nama guru sudah ada');
+                return;
+            }
+            
+            const oldName = guruList[index];
+            guruList[index] = newName;
+            
+            // Update semua siswa yang menggunakan guru ini
+            siswaList.forEach(siswa => {
+                if (siswa.guru === oldName) {
+                    siswa.guru = newName;
+                }
+            });
+            
+            editingGuruIndex = -1;
+            editingGuruValue = '';
+            
+            saveData();
+            renderGuruTable();
+            renderSiswaTable();
+            renderGuruFilter();
+            renderMasterGuruFilter();
+            updateStats();
+            renderCharts();
+            updateFilterCounts();
+            updateMasterFilterCounts();
+        }
+
+        // Batal edit
+        function cancelEdit() {
+            editingGuruIndex = -1;
+            editingGuruValue = '';
+            renderGuruTable();
+        }
+
+        // Tambah guru
+        function addGuru() {
+            const input = document.getElementById('guruInput');
+            const nama = input.value.trim();
+            
+            if (!nama) {
+                alert('Nama guru tidak boleh kosong');
+                return;
+            }
+            
+            if (guruList.length >= 12) {
+                alert('Maksimal 12 guru pembimbing');
+                return;
+            }
+            
+            if (guruList.includes(nama)) {
+                alert('Nama guru sudah ada');
+                return;
+            }
+            
+            guruList.push(nama);
+            input.value = '';
+            saveData();
+            renderGuruTable();
+            renderSiswaTable();
+            renderGuruFilter();
+            renderMasterGuruFilter();
+            updateStats();
+            renderCharts();
+            updateFilterCounts();
+            updateMasterFilterCounts();
+        }
+
+        // Hapus guru
+        function deleteGuru(index) {
+            if (confirm('Apakah Anda yakin ingin menghapus guru ini?')) {
+                const guru = guruList[index];
+                
+                // Cek apakah guru masih memiliki siswa
+                const siswaCount = siswaList.filter(s => s.guru === guru).length;
+                if (siswaCount > 0) {
+                    alert(Tidak dapat menghapus! Guru ini masih memiliki ${siswaCount} siswa);
+                    return;
+                }
+                
+                guruList.splice(index, 1);
+                saveData();
+                renderGuruTable();
+                renderSiswaTable();
+                renderGuruFilter();
+                renderMasterGuruFilter();
+                updateStats();
+                renderCharts();
+                updateFilterCounts();
+                updateMasterFilterCounts();
+            }
+        }
+
+        // Tambah siswa
+        function addSiswa() {
+            const input = document.getElementById('siswaInput');
+            const nama = input.value.trim();
+            
+            if (!nama) {
+                alert('Nama siswa tidak boleh kosong');
+                return;
+            }
+            
+            const kelasSiswa = siswaList.filter(s => s.kelas === selectedKelas);
+            if (kelasSiswa.length >= 30) {
+                alert('Maksimal 30 siswa per kelas');
+                return;
+            }
+            
+            siswaList.push({
+                id: Date.now() + Math.random(),
+                nama: nama,
+                kelas: selectedKelas,
+                level: 1,
+                guru: guruList[0] || ''
+            });
+            
+            input.value = '';
+            saveData();
+            renderSiswaTable();
+            renderKelasButtons();
+            updateStats();
+            renderCharts();
+            updateFilterCounts();
+            updateMasterFilterCounts();
+        }
+
+        // Update siswa
+        function updateSiswa(id, field, value) {
+            const siswa = siswaList.find(s => s.id === id);
+            if (siswa) {
+                if (field === 'level') {
+                    siswa.level = parseInt(value);
+                } else if (field === 'guru') {
+                    siswa.guru = value;
+                } else {
+                    siswa[field] = value;
+                }
+                
+                saveData();
+                renderGuruTable();
+                updateStats();
+                renderCharts();
+                updateFilterCounts();
+                updateMasterFilterCounts();
+            }
+        }
+
+        // Hapus siswa
+        function deleteSiswa(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus siswa ini?')) {
+                siswaList = siswaList.filter(s => s.id !== id);
+                saveData();
+                renderSiswaTable();
+                renderKelasButtons();
+                updateStats();
+                renderCharts();
+                updateFilterCounts();
+                updateMasterFilterCounts();
+            }
+        }
+
+        // Update statistik
+        function updateStats() {
+            const totalSiswa = siswaList.length;
+            const totalGuru = guruList.length;
+            
+            // Hitung level rata-rata
+            const totalLevel = siswaList.reduce((sum, s) => sum + s.level, 0);
+            const avgLevel = totalSiswa > 0 ? (totalLevel / totalSiswa).toFixed(1) : 0;
+            
+            // Hitung persentase siswa terlevelisasi (level > 1)
+            const terlevelisasi = siswaList.filter(s => s.level > 1).length;
+            const percentTerlevelisasi = totalSiswa > 0 ? Math.round((terlevelisasi / totalSiswa) * 100) : 0;
+            
+            document.getElementById('totalSiswa').textContent = totalSiswa;
+            document.getElementById('totalGuru').textContent = totalGuru;
+            document.getElementById('avgLevel').textContent = avgLevel;
+            document.getElementById('percentTerlevelisasi').textContent = percentTerlevelisasi + '%';
+        }
+
+        // Render diagram
+        function renderCharts() {
+            // Data untuk diagram per kelas
+            const kelasData = {};
+            const kelasOptions = ['2A', '2B', '2C', '2D', '2E', '2F'];
+            
+            kelasOptions.forEach(kelas => {
+                kelasData[kelas] = siswaList.filter(s => s.kelas === kelas).length;
+            });
+            
+            // Data untuk diagram per level
+            const levelData = {
+                'Level 1': siswaList.filter(s => s.level === 1).length,
+                'Level 2': siswaList.filter(s => s.level === 2).length,
+                'Level 3': siswaList.filter(s => s.level === 3).length
+            };
+            
+            // Data untuk diagram per guru
+            const guruData = {};
+            guruList.forEach(guru => {
+                guruData[guru] = siswaList.filter(s => s.guru === guru).length;
+            });
+            
+            // Data untuk diagram seluruh kelas
+            const allData = {
+                'Total Siswa': siswaList.length,
+                'Level 1': siswaList.filter(s => s.level === 1).length,
+                'Level 2': siswaList.filter(s => s.level === 2).length,
+                'Level 3': siswaList.filter(s => s.level === 3).length
+            };
+            
+            // Hapus chart lama jika ada
+            if (kelasChart) kelasChart.destroy();
+            if (levelChart) levelChart.destroy();
+            if (guruChart) guruChart.destroy();
+            if (allChart) allChart.destroy();
+            
+            // Buat chart per kelas
+            const kelasCtx = document.getElementById('kelasChart').getContext('2d');
+            kelasChart = new Chart(kelasCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(kelasData),
+                    datasets: [{
+                        label: 'Jumlah Siswa',
+                        data: Object.values(kelasData),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((context.raw / total) * 100);
+                                    return ${context.raw} siswa (${percentage}%);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Buat chart per level
+            const levelCtx = document.getElementById('levelChart').getContext('2d');
+            levelChart = new Chart(levelCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(levelData),
+                    datasets: [{
+                        label: 'Jumlah Siswa',
+                        data: Object.values(levelData),
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((context.raw / total) * 100);
+                                    return ${context.raw} siswa (${percentage}%);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Buat chart per guru
+            const guruCtx = document.getElementById('guruChart').getContext('2d');
+            guruChart = new Chart(guruCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(guruData),
+                    datasets: [{
+                        label: 'Jumlah Siswa',
+                        data: Object.values(guruData),
+                        backgroundColor: 'rgba(153, 102, 255, 0.7)',
+                        borderColor: 'rgba(153, 102, 255, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((context.raw / total) * 100);
+                                    return ${context.raw} siswa (${percentage}%);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Buat chart seluruh kelas
+            const allCtx = document.getElementById('allChart').getContext('2d');
+            allChart = new Chart(allCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(allData),
+                    datasets: [{
+                        label: 'Jumlah',
+                        data: Object.values(allData),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((context.raw / total) * 100);
+                                    return ${context.raw} (${percentage}%);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            initData();
+        });
+    </script>
+</body>
+</html>
